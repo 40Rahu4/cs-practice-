@@ -129,6 +129,20 @@ def create_charts(rows: list[dict], rated: list[dict],
     fig.savefig(charts / "03_prices.png", dpi=160)
     plt.close(fig)
 
+    # 4. Цена и процент положительных отзывов (без сомнительных нулей).
+    table = np.array([
+        [row["Price_USD"], row["Review_Score_Pct"]] for row in rated
+    ])
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.scatter(table[:, 0], table[:, 1], s=15, alpha=0.4)
+    ax.set_title("Цена и доля положительных отзывов")
+    ax.set_xlabel("Цена, USD")
+    ax.set_ylabel("Положительные отзывы, %")
+    ax.set_ylim(0, 105)
+    fig.tight_layout()
+    fig.savefig(charts / "04_price_rating.png", dpi=160)
+    plt.close(fig)
+
 
 def main():
     project = Path(__file__).resolve().parent.parent
@@ -174,6 +188,7 @@ def main():
     results.mkdir(exist_ok=True)
     (results / "answers.txt").write_text(result, encoding="utf-8")
     create_charts(rows, rated, genres, years, project / "charts")
+
 
 if __name__ == "__main__":
     main()
