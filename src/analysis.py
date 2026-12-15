@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import numpy as np
+
 from load_data import load_data
 
 
@@ -62,6 +64,27 @@ def mean_positive_reviews(rows: list[dict]) -> float:
     return total / len(rows)
 
 
+def numpy_report(rows: list[dict]) -> list[str]:
+    values = np.array([row["Price_USD"] for row in rows])
+    above_average = values[values > values.mean()]
+
+    table = np.array([
+        [row["Price_USD"], row["Discount_Pct"]] for row in rows
+    ])
+
+    return [
+        "",
+        "NumPy:",
+        f"Форма массива цен: {values.shape}",
+        f"Средняя цена: {values.mean():.2f} USD",
+        f"Максимальная цена: {values.max():.2f} USD",
+        f"Количество цен выше средней: {len(above_average)}",
+        f"Форма таблицы (цена, скидка): {table.shape}",
+        "Первые три строки таблицы:",
+        str(table[:3, :2]),
+    ]
+
+
 def main():
     project = Path(__file__).resolve().parent.parent
     rows = load_data(str(project / "data" / "source.csv"))
@@ -99,6 +122,7 @@ def main():
     for genre in sorted(genres, key=genres.get, reverse=True):
         answers.append(f"{genre}: {genres[genre]:.2f}; {genre_counts[genre]}")
 
+    answers.extend(numpy_report(rows))
     result = "\n".join(answers) + "\n"
     print(result)
     results = project / "results"
