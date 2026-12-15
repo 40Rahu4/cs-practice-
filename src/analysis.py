@@ -37,18 +37,60 @@ def prices_by_genre(rows: list[dict]) -> dict:
     return averages
 
 
+def rated_games(rows: list[dict]) -> list[dict]:
+    # Нулевой рейтинг и отсутствие отзывов могут означать пропуск.
+    result = []
+    for row in rows:
+        if row["Total_Reviews"] > 0 and row["Review_Score_Pct"] > 0:
+            result.append(row)
+    return result
+
+
+def mean_rating(rows: list[dict]) -> float:
+    total = 0.0
+    for row in rows:
+        total += row["Review_Score_Pct"]
+    return total / len(rows)
+
+
 def main():
     project = Path(__file__).resolve().parent.parent
     rows = load_data(str(project / "data" / "source.csv"))
     genres = prices_by_genre(rows)
     genre_counts = count_by_category(rows, "Primary_Genre")
+    years = count_by_category(rows, "Year")
     best_genre = max(genres, key=genres.get)
+    best_year = max(years, key=years.get)
 
-    print(f"Строк в файле (без заголовка): {len(rows)}")
-    print(f"Средняя указанная цена: {mean_price(rows):.2f} USD")
-    print(f"Жанр с максимальной средней ценой: {best_genre} ({genres[best_genre]:.2f} USD, {genre_counts[best_genre]} игр)")
+    rated = rated_games(rows)
+    zero_price = [row for row in rated if row["Price_USD"] == 0]
+    paid = [row for row in rated if row["Price_USD"] > 0]
+
+    answers = [
+        f"Строк в файле (без заголовка): {len(rows)}",
+        f"Средняя указанная цена: {mean_price(rows):.2f} USD",
+        f"Жанр с максимальной средней ценой: {best_genre} ({genres[best_genre]:.2f} USD, {genre_counts[best_genre]} игр)",
+        f"Год выпуска с максимумом игр в выборке: {best_year} ({years[best_year]} игр)",
+        f"Записей без года выпуска: {len(rows) - sum(years.values())}",
+        f"Записей с нулевой ценой: {len([row for row in rows if row['Price_USD'] == 0])}",
+        "",
+        f"Игр с пригодными данными об отзывах: {len(rated)}",
+        f"Исключено из анализа рейтингов: {len(rows) - len(rated)}",
+        f"Средняя доля положительных отзывов при нулевой цене: {mean_rating(zero_price):.2f}% ({len(zero_price)} игр)",
+        f"Средняя доля положительных отзывов при цене выше нуля: {mean_rating(paid):.2f}% ({len(paid)} игр)",
+        "",
+        "Количество игр по годам выпуска:",
+    ]
+
+    for year in sorted(years):
+        answers.append(f"{year}: {years[year]}")
+    answers.append("")
+    answers.append("Средняя цена по жанрам (USD; количество игр):")
     for genre in sorted(genres, key=genres.get, reverse=True):
-        print(f"{genre}: {genres[genre]:.2f}; {genre_counts[genre]}")
+        answers.append(f"{genre}: {genres[genre]:.2f}; {genre_counts[genre]}")
+
+    result = "\n".join(answers) + "\n"
+    print(result)
 
 if __name__ == "__main__":
     main()
