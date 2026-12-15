@@ -53,6 +53,15 @@ def mean_rating(rows: list[dict]) -> float:
     return total / len(rows)
 
 
+def mean_positive_reviews(rows: list[dict]) -> float:
+    total = 0.0
+    for row in rows:
+        # Процент уже округлён в источнике, поэтому это оценка.
+        positive = row["Total_Reviews"] * row["Review_Score_Pct"] / 100
+        total += positive
+    return total / len(rows)
+
+
 def main():
     project = Path(__file__).resolve().parent.parent
     rows = load_data(str(project / "data" / "source.csv"))
@@ -78,6 +87,7 @@ def main():
         f"Исключено из анализа рейтингов: {len(rows) - len(rated)}",
         f"Средняя доля положительных отзывов при нулевой цене: {mean_rating(zero_price):.2f}% ({len(zero_price)} игр)",
         f"Средняя доля положительных отзывов при цене выше нуля: {mean_rating(paid):.2f}% ({len(paid)} игр)",
+        f"Среднее оценочное число положительных отзывов: {mean_positive_reviews(rated):.2f} на игру",
         "",
         "Количество игр по годам выпуска:",
     ]
@@ -91,6 +101,9 @@ def main():
 
     result = "\n".join(answers) + "\n"
     print(result)
+    results = project / "results"
+    results.mkdir(exist_ok=True)
+    (results / "answers.txt").write_text(result, encoding="utf-8")
 
 if __name__ == "__main__":
     main()
