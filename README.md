@@ -66,3 +66,8 @@ python src/analysis.py
 - charts/ — графики;
 - report.md — пять выводов и ограничения;
 
+## Дашборд Yandex DataLens
+
+[Открыть интерактивный дашборд](https://datalens.yandex/r9os4pcm8nui9?_share_link=public)
+
+[Дашборд](dashboard/dashboard.png)
