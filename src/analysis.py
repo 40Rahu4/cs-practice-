@@ -117,6 +117,18 @@ def create_charts(rows: list[dict], rated: list[dict],
     fig.savefig(charts / "02_genres.png", dpi=160)
     plt.close(fig)
 
+    # 3. Распределение цен всех 1000 игр, включая нулевые значения.
+    values = np.array([row["Price_USD"] for row in rows])
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.hist(values, bins=14, range=(0, 70))
+    ax.set_title("Распределение указанных цен игр")
+    ax.set_xlabel("Цена, USD")
+    ax.set_ylabel("Количество игр")
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(charts / "03_prices.png", dpi=160)
+    plt.close(fig)
+
 
 def main():
     project = Path(__file__).resolve().parent.parent
