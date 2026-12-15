@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import matplotlib.pyplot as plt
 
 from load_data import load_data
 
@@ -85,6 +86,38 @@ def numpy_report(rows: list[dict]) -> list[str]:
     ]
 
 
+def create_charts(rows: list[dict], rated: list[dict],
+                  genres: dict, years: dict, charts: Path):
+    charts.mkdir(exist_ok=True)
+
+    # 1. Число игр из выборки по годам выпуска.
+    sorted_years = sorted(years)
+    counts = [years[year] for year in sorted_years]
+    fig, ax = plt.subplots(figsize=(9, 4))
+    ax.plot(sorted_years, counts, marker="o", markersize=4)
+    ax.set_title("Количество игр из выборки по годам выпуска")
+    ax.set_xlabel("Год выпуска")
+    ax.set_ylabel("Количество игр")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(charts / "01_years.png", dpi=160)
+    plt.close(fig)
+
+    # 2. Средняя указанная цена по жанрам.
+    categories = sorted(genres, key=genres.get, reverse=True)
+    prices = [genres[genre] for genre in categories]
+    fig, ax = plt.subplots(figsize=(11, 5))
+    ax.bar(categories, prices)
+    ax.set_title("Средняя указанная цена по основным жанрам")
+    ax.set_xlabel("Основной жанр")
+    ax.set_ylabel("Средняя цена, USD")
+    ax.set_ylim(bottom=0)
+    ax.tick_params(axis="x", labelrotation=40)
+    fig.tight_layout()
+    fig.savefig(charts / "02_genres.png", dpi=160)
+    plt.close(fig)
+
+
 def main():
     project = Path(__file__).resolve().parent.parent
     rows = load_data(str(project / "data" / "source.csv"))
@@ -128,6 +161,7 @@ def main():
     results = project / "results"
     results.mkdir(exist_ok=True)
     (results / "answers.txt").write_text(result, encoding="utf-8")
+    create_charts(rows, rated, genres, years, project / "charts")
 
 if __name__ == "__main__":
     main()
